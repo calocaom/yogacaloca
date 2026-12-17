@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Faculty Glyphic';
+  src: url('/fonts/FacultyGlyphic/FacultyGlyphic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-ExtraLight.ttf') format('truetype');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-ExtraLightItalic.ttf') format('truetype');
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-LightItalic.ttf') format('truetype');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-MediumItalic.ttf') format('truetype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-SemiBoldItalic.ttf') format('truetype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Niramit';
+  src: url('/fonts/Niramit/Niramit-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-niramit: 'Niramit', ui-sans-serif, system-ui, sans-serif;
+  --font-faculty: 'Faculty Glyphic', ui-serif, Georgia, serif;
+  --animate-fade-up: fade-up 0.45s ease-out both;
+  --animate-radiate: radiate 2.8s ease-out infinite;
+  @keyframes radiate {
+    from {
+      transform: scale(0.8);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(3.4);
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+}
+
+body {
+  background-color: #161b16;
+}
+
+/* Copper from the rain, used on nav hover and the current page. */
+.nav-link:hover,
+.nav-link[aria-current='page'] {
+  color: rgb(230, 170, 90);
+}
+
+.nav-connect:hover,
+.nav-connect[aria-current='page'] {
+  border-color: rgb(230, 170, 90);
+  background-color: transparent;
+  color: rgb(230, 170, 90);
+}
+
+html.triangle-cursor,
+html.triangle-cursor * {
+  cursor: none;
+}

@@ -1,0 +1,45 @@
+---
+description: React and Tailwind standards for Figma-to-code work
+alwaysApply: true
+---
+
+# Frontend standards
+
+Apply these when generating, refactoring, or implementing UI from Figma.
+
+## Components
+
+- One responsibility per component. Split large screens into small reusable pieces.
+- Reusable UI (buttons, inputs, cards) goes in `src/components/`.
+- Page or feature UI goes in `src/features/[feature-name]/` or `src/pages/`.
+- Document props with JSDoc or PropTypes. Keep the public interface small.
+
+```jsx
+/**
+ * Primary call-to-action button.
+ * @param {{ label: string, onClick: () => void, disabled?: boolean }} props
+ */
+export function Button({ label, onClick, disabled = false }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className="px-4 py-2">
+      {label}
+    </button>
+  );
+}
+```
+
+## Tailwind
+
+- Use the spacing, color, and type scale (`px-4`, `gap-6`). Arbitrary values only when the design cannot be expressed on the scale.
+- Mobile-first: base styles, then `sm:`, `md:`, `lg:`, `xl:`.
+- Keep class strings readable. Group layout, typography, then state. Use `clsx` or `tailwind-merge` for conditional classes.
+
+## Comments
+
+- Prefer clear names over comments.
+- Comment only non-obvious logic: why state, a fetch, or a branch is shaped that way.
+- Complex files start with a one-line comment stating what the file does.
+
+## Production
+
+- Netlify builds must stay clean: no `console` logs, unused imports, or broken dependencies.
