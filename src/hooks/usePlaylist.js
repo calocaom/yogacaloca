@@ -25,7 +25,8 @@ export function usePlaylist(interactive) {
   }, [])
 
   useEffect(() => {
-    const audio = new Audio()
+    const booted = window.__yogaPlaylist?.audio
+    const audio = booted ?? new Audio()
     audio.preload = 'auto'
     audioRef.current = audio
 
@@ -44,9 +45,20 @@ export function usePlaylist(interactive) {
     audio.addEventListener('play', onPlay)
     audio.addEventListener('pause', onPause)
 
-    // Start with the intro film. A blocked autoplay waits for the first gesture.
-    audio.src = PLAYLIST[indexRef.current]
-    audio.play().catch(() => setPlaying(false))
+    if (!audio.getAttribute('src')) audio.src = PLAYLIST[indexRef.current]
+    if (audio.paused) audio.play().catch(() => setPlaying(false))
+    else {
+      heardRef.current = true
+      setPlaying(true)
+    }
+
+    // Keep trying while the intro is on screen. Autoplay can fail until the track can play.
+    const retry = () => {
+      if (!heardRef.current && audio.paused) play()
+    }
+    audio.addEventListener('canplay', retry)
+    const intro = document.querySelector('video[src*="intro"]')
+    intro?.addEventListener('playing', retry)
 
     const unlock = () => {
       if (!heardRef.current) play()
@@ -55,10 +67,13 @@ export function usePlaylist(interactive) {
 
     return () => {
       window.removeEventListener('pointerdown', unlock)
-      audio.pause()
+      audio.removeEventListener('canplay', retry)
+      intro?.removeEventListener('playing', retry)
       audio.removeEventListener('ended', onEnded)
       audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
+      // The boot track stays alive across Strict Mode remounts so the intro does not lose the song.
+      if (audio !== booted) audio.pause()
       audioRef.current = null
     }
   }, [play])
