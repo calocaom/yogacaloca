@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react'
 import { goHome } from '../utils/galleryHome'
 import { showView } from '../utils/views'
 import { MenuButton } from './MenuButton'
+import { SoundButton } from './SoundButton'
 
 const DESKTOP_QUERY = '(min-width: 1024px)'
 
@@ -17,9 +18,15 @@ const CONNECT = { label: "Let's connect", href: '#connect', view: 'connect' }
 
 /**
  * Fixed bar across the top of the screen.
- * @param {{ view: string }} props The view on screen, marked as the current link.
+ * @param {{
+ *   view: string,
+ *   playing: boolean,
+ *   onToggle: () => void,
+ *   onPrevious: () => void,
+ *   onNext: () => void,
+ * }} props The view on screen, marked as the current link.
  */
-export function NavBar({ view }) {
+export function NavBar({ view, playing, onToggle, onPrevious, onNext }) {
   const [open, setOpen] = useState(false)
   const drawerId = useId()
 
@@ -69,45 +76,54 @@ export function NavBar({ view }) {
           <img src="/images/logo.png" alt="" className="h-14 w-auto sm:h-16" />
         </a>
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-8 font-niramit text-base font-light uppercase tracking-wider">
-            {LINKS.map((link) => (
-              <li key={link.label}>
+        <div className="flex items-center gap-2 lg:gap-8">
+          <SoundButton
+            onOpen={() => setOpen(false)}
+            playing={playing}
+            onToggle={onToggle}
+            onPrevious={onPrevious}
+            onNext={onNext}
+          />
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex items-center gap-8 font-niramit text-base font-light uppercase tracking-wider">
+              {LINKS.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    aria-current={link.view === view ? 'page' : undefined}
+                    onClick={(event) => follow(event, link)}
+                    className={`nav-link transition-[color,font-weight] ${
+                      link.view === view ? 'font-semibold tracking-[0.14em]' : 'font-light text-white/70'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+              <li>
                 <a
-                  href={link.href}
-                  aria-current={link.view === view ? 'page' : undefined}
-                  onClick={(event) => follow(event, link)}
-                  className={`nav-link transition-[color,font-weight] ${
-                    link.view === view ? 'font-semibold tracking-[0.14em]' : 'font-light text-white/70'
+                  href={CONNECT.href}
+                  aria-current={CONNECT.view === view ? 'page' : undefined}
+                  onClick={(event) => follow(event, CONNECT)}
+                  className={`nav-connect whitespace-nowrap rounded-full border px-4 py-2 transition-[color,border-color,font-weight] ${
+                    CONNECT.view === view
+                      ? 'border-[rgb(230,170,90)] font-semibold tracking-[0.14em]'
+                      : 'border-white/40 font-light text-white'
                   }`}
                 >
-                  {link.label}
+                  {CONNECT.label}
                 </a>
               </li>
-            ))}
-            <li>
-              <a
-                href={CONNECT.href}
-                aria-current={CONNECT.view === view ? 'page' : undefined}
-                onClick={(event) => follow(event, CONNECT)}
-                className={`nav-connect whitespace-nowrap rounded-full border px-4 py-2 transition-[color,border-color,font-weight] ${
-                  CONNECT.view === view
-                    ? 'border-[rgb(230,170,90)] font-semibold tracking-[0.14em]'
-                    : 'border-white/40 font-light text-white'
-                }`}
-              >
-                {CONNECT.label}
-              </a>
-            </li>
-          </ul>
-        </nav>
+            </ul>
+          </nav>
 
-        <MenuButton
-          open={open}
-          onToggle={() => setOpen((current) => !current)}
-          controls={drawerId}
-          className="lg:hidden"
-        />
+          <MenuButton
+            open={open}
+            onToggle={() => setOpen((current) => !current)}
+            controls={drawerId}
+            className="lg:hidden"
+          />
+        </div>
       </div>
 
       <MenuDrawer id={drawerId} open={open} view={view} onClose={() => setOpen(false)} onFollow={follow} />

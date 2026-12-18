@@ -537,27 +537,44 @@ function ConcaveStack({ axis, holdCenter = false, autoAdvance = false, startSlid
       if (performance.now() > ownScrollUntil) interrupt()
     }
 
+    const wrapTo = (target) => {
+      if (reduceMotion.matches || glideFrame) return
+      glide(target)
+    }
+
     const onWheel = (event) => {
-      if (!horizontal || reduceMotion.matches || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+      if (reduceMotion.matches) {
         interrupt()
         return
       }
       if (!inView()) return
 
-      const end = section.scrollWidth - section.clientWidth
-      const atStart = section.scrollLeft <= 1
-      const atEnd = section.scrollLeft >= end - 1
+      const sideways = horizontal && Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+      const forward = sideways ? event.deltaX > 0 : event.deltaY > 0
+      const back = sideways ? event.deltaX < 0 : event.deltaY < 0
+      const distance = scrollRange()
+      const traveled = horizontal
+        ? section.scrollLeft
+        : Math.max(-section.getBoundingClientRect().top, 0)
+      const atStart = traveled <= 1
+      const atEnd = traveled >= distance - 1
 
-      // At the last slide, keep the wheel from scrolling the page away so the hold can restart at the first frame.
-      if (atEnd && event.deltaY > 0) {
+      // Past the last slide, keep going and the gallery starts again from the first frame.
+      if (atEnd && forward) {
         event.preventDefault()
+        wrapTo(count * 100)
         return
       }
 
       // After a restart (or at the first slide), scrolling back wraps to the last frame so the deck can reverse.
-      if (atStart && event.deltaY < 0) {
+      if (atStart && back) {
         event.preventDefault()
-        if (!glideFrame) step(-1)
+        wrapTo(-100)
+        return
+      }
+
+      if (!horizontal || sideways) {
+        interrupt()
         return
       }
 
@@ -568,6 +585,29 @@ function ConcaveStack({ axis, holdCenter = false, autoAdvance = false, startSlid
 
     const onPointerDown = (event) => {
       if (event.target === section) interrupt()
+    }
+
+    let touchX = 0
+    let touchY = 0
+    const onTouchStart = (event) => {
+      touchX = event.touches[0].clientX
+      touchY = event.touches[0].clientY
+    }
+    const onTouchEnd = (event) => {
+      if (reduceMotion.matches || !inView()) return
+      const touch = event.changedTouches[0]
+      const dx = touchX - touch.clientX
+      const dy = touchY - touch.clientY
+      const distance = scrollRange()
+      const traveled = horizontal
+        ? section.scrollLeft
+        : Math.max(-section.getBoundingClientRect().top, 0)
+      const atStart = traveled <= 1
+      const atEnd = traveled >= distance - 1
+      const forward = horizontal ? dx > 36 : dy > 36
+      const back = horizontal ? dx < -36 : dy < -36
+      if (atEnd && forward) wrapTo(count * 100)
+      else if (atStart && back) wrapTo(-100)
     }
 
     const onKeyDown = (event) => {
@@ -598,10 +638,14 @@ function ConcaveStack({ axis, holdCenter = false, autoAdvance = false, startSlid
       section.addEventListener('scroll', onScroll, { passive: true })
       section.addEventListener('wheel', onWheel, { passive: false })
       section.addEventListener('pointerdown', onPointerDown)
+      section.addEventListener('touchstart', onTouchStart, { passive: true })
+      section.addEventListener('touchend', onTouchEnd, { passive: true })
     } else {
       window.addEventListener('scroll', onScroll, { passive: true })
-      window.addEventListener('wheel', onWheel, { passive: true })
+      window.addEventListener('wheel', onWheel, { passive: false })
       window.addEventListener('touchmove', interrupt, { passive: true })
+      window.addEventListener('touchstart', onTouchStart, { passive: true })
+      window.addEventListener('touchend', onTouchEnd, { passive: true })
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -616,9 +660,13 @@ function ConcaveStack({ axis, holdCenter = false, autoAdvance = false, startSlid
       section.removeEventListener('scroll', onScroll)
       section.removeEventListener('wheel', onWheel)
       section.removeEventListener('pointerdown', onPointerDown)
+      section.removeEventListener('touchstart', onTouchStart)
+      section.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchmove', interrupt)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('resize', sync)
     }
@@ -636,7 +684,8 @@ function ConcaveStack({ axis, holdCenter = false, autoAdvance = false, startSlid
         horizontal
           ? // Height-capped too, so on short laptop screens the frame leaves room for the nav and the captions.
             'relative z-10 aspect-video w-[min(58vw,52rem,calc((100svh-16rem)*16/9))]'
-          : 'relative z-10 aspect-video w-[min(84vw,40rem)]'
+          : // Three stacked frames have to leave the caption a clear line under the deck.
+            'relative z-10 aspect-video w-[min(84vw,40rem,calc(((100svh-12rem)/3)*16/9))]'
       }
     >
       {CARDS.map((card) => (

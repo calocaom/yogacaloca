@@ -5,6 +5,7 @@ import { CursorTrail } from './components/CursorTrail'
 import { IntroFilm } from './components/IntroFilm'
 import { NavBar } from './components/NavBar'
 import { TriangleCursor } from './components/TriangleCursor'
+import { usePlaylist } from './hooks/usePlaylist'
 import { useView } from './hooks/useView'
 import ConnectScreen from './screens/ConnectScreen'
 import ExperienceScreen from './screens/ExperienceScreen'
@@ -21,6 +22,7 @@ export default function App() {
   const [introOn, setIntroOn] = useState(playIntro)
   const [revealed, setRevealed] = useState(!playIntro)
   const requested = useView()
+  const playlist = usePlaylist(revealed)
   // The opening film lands on the gallery, so home stays up until it has finished.
   const view = introOn ? 'home' : requested
 
@@ -44,7 +46,15 @@ export default function App() {
         />
       ) : null}
       {revealed ? <CursorTrail /> : null}
-      {revealed ? <NavBar view={view} /> : null}
+      {revealed ? (
+        <NavBar
+          view={view}
+          playing={playlist.playing}
+          onToggle={playlist.toggle}
+          onPrevious={playlist.previous}
+          onNext={playlist.next}
+        />
+      ) : null}
       {revealed ? <TriangleCursor /> : null}
     </>
   )

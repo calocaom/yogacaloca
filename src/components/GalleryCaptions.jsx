@@ -47,7 +47,7 @@ export function GalleryCaptions({ slide, lines = CAPTIONS }) {
   }, [targetKey])
 
   return (
-    <div className="flex min-h-20 items-start justify-center px-4 py-5 sm:min-h-24 sm:px-6 lg:py-6" aria-live="polite">
+    <div className="relative z-20 flex min-h-14 -translate-y-10 items-start justify-center px-4 pt-0 pb-3 sm:min-h-16 sm:-translate-y-3 sm:px-6 sm:pb-4 lg:-translate-y-14" aria-live="polite">
       <div
         className={`max-w-3xl text-center transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${
           visible ? 'opacity-100' : 'opacity-0'
@@ -55,16 +55,16 @@ export function GalleryCaptions({ slide, lines = CAPTIONS }) {
       >
         {shown ? (
           <>
-            <p className="font-niramit text-[13px] font-normal leading-snug tracking-wide text-[#c4c4c4] sm:text-base">
+            <p className="font-niramit text-[14px] font-normal leading-snug tracking-wide text-[#c4c4c4] sm:text-[19px]">
               {shown.text}
             </p>
             {shown.quote ? (
               <figure className="mt-3">
-                <blockquote className="font-niramit text-[13px] font-normal leading-snug tracking-wide text-white/70 italic sm:text-base">
+                <blockquote className="font-niramit text-[14px] font-normal leading-snug tracking-wide text-white/70 italic sm:text-[19px]">
                   “{shown.quote}”
                 </blockquote>
                 {shown.attribution ? (
-                  <figcaption className="mt-1.5 font-niramit text-xs font-normal tracking-wider text-white/45 uppercase">
+                  <figcaption className="mt-1.5 font-niramit text-[13px] font-normal tracking-wider text-white/45 uppercase sm:text-[15px]">
                     — {shown.attribution}
                   </figcaption>
                 ) : null}
@@ -72,7 +72,7 @@ export function GalleryCaptions({ slide, lines = CAPTIONS }) {
             ) : null}
           </>
         ) : (
-          <p className="font-niramit text-[13px] font-normal sm:text-base">{'\u00A0'}</p>
+          <p className="font-niramit text-[14px] font-normal sm:text-[19px]">{'\u00A0'}</p>
         )}
       </div>
     </div>
