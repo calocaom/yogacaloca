@@ -22,6 +22,7 @@ export default function App() {
   const [introOn, setIntroOn] = useState(playIntro)
   const [revealed, setRevealed] = useState(!playIntro)
   const requested = useView()
+  // The visit track starts with the intro. Click-to-pause waits until the chrome is up.
   const playlist = usePlaylist(revealed)
   // The opening film lands on the gallery, so home stays up until it has finished.
   const view = introOn ? 'home' : requested

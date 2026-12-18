@@ -12,7 +12,7 @@ export const PLAYLIST = [
 
 const VISIT_KEY = 'yoga-caloca-playlist-visit'
 
-/** First load of the tab plays track 1. A reload picks any of the eight. */
+/** First load of the tab plays track 1 with the intro. A reload picks any of the eight. */
 export function bootTrackIndex() {
   try {
     if (sessionStorage.getItem(VISIT_KEY) === '1') {

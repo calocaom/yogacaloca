@@ -6,14 +6,23 @@ import { bootTrackIndex, PLAYLIST } from '../data/playlist'
 const START_INDEX = bootTrackIndex()
 
 /**
- * @param {boolean} active Start the visit track once the site chrome is on screen.
+ * @param {boolean} interactive Pause and resume from page clicks once the site chrome is on screen.
  */
-export function usePlaylist(active) {
+export function usePlaylist(interactive) {
   const audioRef = useRef(null)
   const indexRef = useRef(START_INDEX)
-  const startedRef = useRef(false)
   const heardRef = useRef(false)
   const [playing, setPlaying] = useState(false)
+
+  const play = useCallback(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (!audio.getAttribute('src')) {
+      indexRef.current = (indexRef.current + PLAYLIST.length) % PLAYLIST.length
+      audio.src = PLAYLIST[indexRef.current]
+    }
+    audio.play().catch(() => setPlaying(false))
+  }, [])
 
   useEffect(() => {
     const audio = new Audio()
@@ -35,14 +44,24 @@ export function usePlaylist(active) {
     audio.addEventListener('play', onPlay)
     audio.addEventListener('pause', onPause)
 
+    // Start with the intro film. A blocked autoplay waits for the first gesture.
+    audio.src = PLAYLIST[indexRef.current]
+    audio.play().catch(() => setPlaying(false))
+
+    const unlock = () => {
+      if (!heardRef.current) play()
+    }
+    window.addEventListener('pointerdown', unlock)
+
     return () => {
+      window.removeEventListener('pointerdown', unlock)
       audio.pause()
       audio.removeEventListener('ended', onEnded)
       audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
       audioRef.current = null
     }
-  }, [])
+  }, [play])
 
   const load = (index) => {
     const audio = audioRef.current
@@ -51,13 +70,6 @@ export function usePlaylist(active) {
     audio.src = PLAYLIST[indexRef.current]
     return audio
   }
-
-  const play = useCallback(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    if (!audio.getAttribute('src')) load(indexRef.current)
-    audio.play().catch(() => setPlaying(false))
-  }, [])
 
   const pause = useCallback(() => {
     audioRef.current?.pause()
@@ -77,13 +89,7 @@ export function usePlaylist(active) {
   }, [])
 
   useEffect(() => {
-    if (!active || startedRef.current) return
-    startedRef.current = true
-    play()
-  }, [active, play])
-
-  useEffect(() => {
-    if (!active) return undefined
+    if (!interactive) return undefined
 
     const onClick = (event) => {
       const target = event.target
@@ -103,7 +109,7 @@ export function usePlaylist(active) {
 
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
-  }, [active, play, toggle])
+  }, [interactive, play, toggle])
 
   return {
     playing,
